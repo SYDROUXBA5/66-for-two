@@ -44,15 +44,17 @@ async function pull(t) {
   for (const r of rows) { const j = r.gone ? undefined : stable(r.value), was = base[t][r.key], mine = r.key in now ? stable(now[r.key]) : undefined; base[t + 'c'] = r.updated_at; if (j === was) continue;
     if (j === undefined) delete base[t][r.key]; else base[t][r.key] = j; if (j === mine) continue;
     const edited = was !== undefined && mine !== was;                                               // I changed it here too, and it has not gone out yet
-    if (t === 'p' && r.key.startsWith('day:') && mine !== undefined && j !== undefined && (edited || was === undefined)) { now[r.key] = both(now[r.key], r.value); hit = true; continue; }
+    if (t === 'p' && r.key.startsWith('day:') && mine !== undefined && j !== undefined && (edited || was === undefined || Date.now() - sent[r.key] < 10000)) {   // or both devices saved at the same moment
+      now[r.key] = edited || was === undefined ? both(now[r.key], r.value) : both(r.value, now[r.key]); hit = true; continue;   // already sent: the server's wording wins, so two devices always settle
+      }
     if (edited) continue; if (j === undefined) delete now[r.key]; else now[r.key] = r.value; hit = true; }
   if (hit) { if (t === 'p') { App.S = mineIn(now); App.store(); document.body.classList.toggle('calm', !!App.S.calm); App.lists(); } else App.ours.O = now; }
   save(); if (rows.length === 1000) return pull(t); return true;
 }
-let gone = false; const save = () => { if (!gone) localStorage.setItem(BASE, JSON.stringify(base)); };
-async function push(t) { const o = changed(t); for (let i = 0; i < o.length; i += 200) { const part = o.slice(i, i + 200); await call(`/rest/v1/${T[t][0]}?on_conflict=${t === 'p' ? 'user_id' : 'couple_id'},key`, { head: { prefer: 'resolution=merge-duplicates,return=minimal' }, body: part.map(({ key, value, gone }) => ({ key, value, gone, ...(t === 's' ? { couple_id: ses.couple } : {}) })) }); part.forEach(x => { if (x.gone) delete base[t][x.key]; else base[t][x.key] = x.j; }); save(); } }
-let on = null, more = false;
-function sync() { if (!ses?.couple || gone) return Promise.resolve(); if (on) { more = true; return on; } on = (async () => { try { const a = await pull('p'), b = await pull('s'); if (a !== false || base.pc) await push('p'); if (b !== false || base.sc) await push('s'); if (state?.code) { const s = await call('/rest/v1/rpc/my_state', { post: true }); if (s?.code !== state.code) { state = s; account(); } } } catch { /* offline: everything waits here and goes out next time */ } finally { on = null; if (more) { more = false; setTimeout(sync, 50); } } })(); return on; }
+const sent = {}; let gone = false; const save = () => { if (!gone) localStorage.setItem(BASE, JSON.stringify(base)); };
+async function push(t) { const o = changed(t); for (let i = 0; i < o.length; i += 200) { const part = o.slice(i, i + 200); await call(`/rest/v1/${T[t][0]}?on_conflict=${t === 'p' ? 'user_id' : 'couple_id'},key`, { head: { prefer: 'resolution=merge-duplicates,return=minimal' }, body: part.map(({ key, value, gone }) => ({ key, value, gone, ...(t === 's' ? { couple_id: ses.couple } : {}) })) }); part.forEach(x => { if (x.gone) delete base[t][x.key]; else { base[t][x.key] = x.j; sent[x.key] = Date.now(); } }); save(); } }
+let on = null, next = null;
+function sync() { if (!ses?.couple || gone) return Promise.resolve(); if (on) return next ||= on.then(() => { next = null; return sync(); }); on = (async () => { try { const a = await pull('p'), b = await pull('s'); if (a !== false || base.pc) await push('p'); if (b !== false || base.sc) await push('s'); if (state?.code) { const s = await call('/rest/v1/rpc/my_state', { post: true }); if (s?.code !== state.code) { state = s; account(); } } } catch { /* offline: everything waits here and goes out next time */ } finally { on = null; } })(); return on; }
 let tm; App.hooks.push(() => { clearTimeout(tm); tm = setTimeout(sync, 900); });
 setInterval(() => { if (!document.hidden) sync(); }, 12000); addEventListener('online', sync); document.addEventListener('visibilitychange', sync);
 App.sync = sync;
