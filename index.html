@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b1226">
+<title>66 for two</title>
+<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="img/icon-180.png"><link rel="icon" href="img/icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="phone">
+  <div id="scene" aria-hidden="true">
+    <img src="img/night.webp" alt=""><img src="img/first.webp" alt=""><img src="img/before.webp" alt=""><img src="img/sun.webp" alt="">
+    <i class="mist a"></i><i class="mist b"></i>
+    <canvas id="air"></canvas>
+    <i id="burst"></i>
+    <i class="shade"></i><i class="deep"></i>
+  </div>
+  <main id="today" class="page">
+    <header>
+      <p class="date"><span id="date"></span><span class="chip" id="dayChip"></span><span class="chip hot" id="hardChip" hidden>Hard</span></p>
+      <button class="round" id="more" aria-label="Settings"><svg viewBox="0 0 24 24"><g fill="currentColor"><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/></g></svg></button>
+      <h1 id="title" aria-live="polite"></h1>
+    </header>
+    <section class="dial" aria-label="Score of the day">
+      <div class="lens"></div><div class="pipe"></div><canvas id="ring"></canvas><output id="score">0</output>
+    </section>
+    <p id="line"></p>
+    <section class="stats">
+      <div><b id="streak">0</b><span>days in a row</span></div>
+      <div><b id="level">1</b><span>level</span><i class="xp"><i id="xp"></i></i></div>
+      <button class="pill" id="rough" aria-pressed="false">Low day?</button>
+    </section>
+
+    <section class="pair">
+      <article class="card" id="waterCard">
+        <h2>Water</h2><span class="meta" id="waterMeta"></span>
+        <canvas id="glass" role="img" aria-label="Glass of water"></canvas>
+        <div class="row"><button class="bead" id="less" aria-label="One glass less">−</button><button class="pill grow" id="plus">+ 1 glass</button></div>
+      </article>
+      <article class="card" id="sleepCard">
+        <h2>Sleep</h2><span class="meta" id="sleepMeta"></span>
+        <div id="moon" role="slider" tabindex="0" aria-label="Hours slept" aria-valuemin="0" aria-valuemax="12"><canvas id="moonC"></canvas></div>
+        <p class="hours" id="hours"></p><p class="note" id="sleepNote"></p>
+      </article>
+    </section>
+
+    <article class="card" id="walkCard">
+      <h2>Walk the dogs</h2><span class="meta" id="walkMeta"></span>
+      <img src="img/lead.webp" alt="" class="lead">
+      <div class="slide" id="slide" role="button" tabindex="0" aria-label="Slide to finish the walk">
+        <i class="fill"></i><span>Slide to finish</span>
+        <b class="knob"><svg viewBox="0 0 24 24"><path class="go" d="M10 7l5 5-5 5"/><path class="ok" d="M7 12.5l3.4 3.4L17 9"/></svg></b>
+      </div>
+    </article>
+
+    <article class="card" id="lists">
+      <h2>Top 3</h2><ul id="top"></ul>
+      <div id="habitBox"><hr><h2>Habits</h2><ul id="habits"></ul>
+      <form id="add"><input id="addText" placeholder="Add a daily habit" aria-label="Add a daily habit" autocomplete="off" enterkeyhint="done"></form></div>
+    </article>
+
+    <article class="card" id="path">
+      <h2 class="big" id="pathDay"></h2>
+      <p class="note">The oak keeps every day you win.<br>A missed one takes nothing away.</p>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <img src="img/sapling.webp" alt="" id="sapling">
+    </article>
+    <button class="pill wide2" id="dayBtn" aria-pressed="false">Yesterday</button>
+  </main>
+  <main id="quests" class="page" hidden>
+    <p class="chips"><span><svg viewBox="0 0 24 24" class="fl"><path d="M12 3c1 3.5 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .5 1.5 1.2 2 2 2 .5-3-.5-5 1-8z"/></svg><b id="cRow"></b> in a row</span><span><b id="cXp"></b> XP</span><span>Level <b id="cLv"></b></span></p>
+    <h1 id="qDay"></h1>
+    <div class="reach"><p id="qSay"></p><div class="meter"><i id="qBar"></i><b id="qGoal"></b></div></div>
+    <div class="bar"><div class="pick" id="qPick"></div><button class="round2" id="qAdd" aria-label="New quest"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div id="qList"></div>
+    <article class="card" id="rank"><img src="img/sapling.webp" alt="" id="rankTree"><div><p class="two"><b id="rankT"></b><span id="rankP"></span></p><div class="seg" id="rankBar" aria-hidden="true"></div></div></article>
+    <div class="tools">
+      <button data-open="gym"><svg viewBox="0 0 24 24"><path d="M3 12h18M6.5 7v10M17.5 7v10M4 9.5v5M20 9.5v5"/></svg>Workout</button>
+      <button data-open="focus"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.6 1.8M9.5 3h5"/></svg>Focus</button>
+      <button data-open="growth"><svg viewBox="0 0 24 24"><path d="M4 19h16M5 15l4.5-5 3.5 3 6-7M15 6h4v4"/></svg>Growth</button>
+      <button data-open="badges"><svg viewBox="0 0 24 24"><path d="M7 8h10c0 6-2 10-5 12-3-2-5-6-5-12zM6 8c0-2.4 2.6-4 6-4s6 1.6 6 4zM12 4V2.5"/></svg>Badges</button>
+    </div>
+  </main>
+  <main id="gym" class="page sub" hidden><header><button class="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><h1>Workout</h1></header><div id="gymBox"></div></main>
+  <main id="focus" class="page sub" hidden><header><button class="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><h1>Focus</h1></header>
+    <section class="dial" id="fDial"><div class="lens"></div><canvas id="fRing"></canvas><output id="fTime">25:00</output></section>
+    <p class="mid" id="fNote"></p><div class="pick wide3" id="fPick"></div><div class="row"><button class="pill wide lit" id="fGo">Start</button></div><button class="pill wide2" id="fStop" hidden>Stop and keep the minutes</button>
+    <article class="card" id="fWeek"></article></main>
+  <main id="growth" class="page sub" hidden><header><button class="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><h1>Growth</h1></header><div class="pick wide3" id="gPick"></div><div id="gBox"></div></main>
+  <main id="badges" class="page sub" hidden><header><button class="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><h1>Badges</h1></header><p class="note lead2" id="bNote"></p><div id="bGrid"></div></main>
+
+  <main id="ours" class="page" hidden>
+    <h1 id="oTitle">Ours</h1>
+    <section class="card duo" id="duo"></section>
+    <form id="quick"><input id="quickText" placeholder="Vet Thu 3pm, or £90 water bill" aria-label="Add anything for both of you" autocomplete="off" enterkeyhint="done"><button class="round2" aria-label="Add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></form>
+    <article class="card" id="sched"><h2>Schedule</h2><span class="meta" id="weekMeta"></span><div id="strip"></div><ul id="agenda"></ul></article>
+    <article class="card" id="todos"><div class="bar in"><h2>Lists</h2><div class="pick" id="tPick"></div></div><ul id="tList"></ul></article>
+    <article class="card" id="bills"><h2>Bills</h2><span class="meta" id="billMeta"></span><div class="pay"><b id="billLeft"></b><span id="billSay"></span></div><div class="meter"><i id="billBar"></i></div><ul id="billList"></ul></article>
+  </main>
+  <main id="goals" class="page" hidden><h1>Our goals</h1><div id="goalList"></div></main>
+
+  <nav aria-label="Main"><i id="thumb"></i>
+    <button data-tab="me" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 18h16M7 14.5a5 5 0 0 1 10 0M12 4.5v2.4M4.9 8.2l1.7 1.6M19.1 8.2l-1.7 1.6"/></svg>Me</button>
+    <button data-tab="quests"><svg viewBox="0 0 24 24"><path d="M6 21V4M6 5c4-2.4 7 2.2 12 0v8.4c-5 2.2-8-2.4-12 0"/></svg>Quests</button>
+    <button data-tab="ours"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="5.6"/><circle cx="15" cy="12" r="5.6"/></svg>Ours</button>
+    <button data-tab="goals"><svg viewBox="0 0 24 24"><path d="M3 19l6.4-10 4 6 2.2-3.2L21 19zM9.4 9V4l4 1.6-4 1.7"/></svg>Goals</button>
+  </nav>
+
+  <dialog id="sheet"><form method="dialog">
+    <h2 class="big">Settings</h2>
+    <label>Your name<input id="sName" autocomplete="off"></label>
+    <label>Glasses of water a day<input id="sWater" type="number" min="1" max="16" inputmode="numeric"></label>
+    <label>Hours of sleep<input id="sSleep" type="number" min="4" max="11" step="0.5" inputmode="decimal"></label>
+    <label>Minutes of walking<input id="sWalk" type="number" min="5" max="240" step="5" inputmode="numeric"></label>
+    <label class="tog"><span>Hard Mode<small>A day counts from 80, no low days, XP and a half</small></span><input id="sHard" type="checkbox"></label>
+    <label class="tog"><span>Show my partner my score<small>Only the number and your streak. Nothing else.</small></span><input id="sShare" type="checkbox"></label>
+    <label class="tog">Calm motion<input id="sCalm" type="checkbox"></label>
+    <div id="account"></div>
+    <button class="pill wide">Done</button>
+  </form></dialog>
+  <dialog id="edit"><form method="dialog"><h2 class="big" id="eTitle"></h2><div id="eBox"></div><button class="pill wide" value="ok">Save</button><button class="pill wide2" value="del" id="eDel" formnovalidate>Delete</button></form></dialog>
+  <section id="door" hidden></section>
+  <div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+</div>
+<script src="config.js"></script>
+<script src="parse.js"></script>
+<script src="today.js"></script>
+<script src="ui.js"></script>
+<script src="ours.js"></script>
+<script src="quests.js"></script>
+<script src="sync.js"></script>
+<script>App.start();if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>
